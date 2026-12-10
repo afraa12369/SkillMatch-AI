@@ -1,0 +1,773 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin - SkillMatch AI</title><style>@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Sans:wght@400;500;600&display=swap');
+:root{
+  /* ===== COLOURS AND FONTS OF THE WHOLE WEBSITE =====
+     Change a value here and it changes everywhere the variable is used.
+     --bg / --bg2   : dark blue page background
+     --glass/--glass2: transparent white used for cards and buttons ("glass" effect)
+     --line         : thin border lines
+     --txt          : main text colour (almost white)
+     --mut          : muted (grey-purple) text for descriptions
+     --violet, --pink, --sun (yellow), --mint (green) : accent colours
+     --bad          : red used for errors and Delete buttons
+     --grad         : the purple-pink-yellow gradient used for titles, bars and the progress bar
+     --disp / --body: fonts for headings and for normal text */
+  --bg:#0b0a2e;--bg2:#15124a;
+  --glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);
+  --txt:#f4f2ff;--mut:#aaa6d6;
+  --violet:#7b5cff;--pink:#ff4fa3;--sun:#ffd23f;--mint:#3ef2c3;--bad:#ff7a8a;
+  --grad:linear-gradient(90deg,#7b5cff,#ff4fa3 65%,#ffd23f);
+  --disp:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--body:'DM Sans','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);color:var(--txt);min-height:100vh;overflow-x:hidden;line-height:1.6;background:var(--bg)}
+/* animated aurora background */
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;
+  background:radial-gradient(40% 40% at 20% 25%,rgba(123,92,255,.55),transparent 70%),
+             radial-gradient(35% 35% at 80% 20%,rgba(255,79,163,.38),transparent 70%),
+             radial-gradient(45% 45% at 70% 85%,rgba(62,242,195,.22),transparent 70%),
+             radial-gradient(40% 40% at 10% 90%,rgba(255,210,63,.16),transparent 70%);
+  animation:aurora 22s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate3d(0,0,0) rotate(0) scale(1)}50%{transform:translate3d(4%,-3%,0) rotate(6deg) scale(1.1)}100%{transform:translate3d(-4%,4%,0) rotate(-5deg) scale(1.05)}}
+#bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7}
+a{color:var(--sun);text-decoration:none}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1,h2,h3,.brand{font-family:var(--disp)}
+/* nav */
+nav.top{position:sticky;top:12px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 4vw 0;padding:10px 14px 10px 18px;background:rgba(14,12,56,.65);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px}
+.brand{font-weight:800;font-size:1.25rem;color:#fff;display:flex;align-items:center;gap:10px;letter-spacing:-.3px}
+.brand i{font-style:normal;background:var(--grad);width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:1rem;animation:spin 9s linear infinite}
+@keyframes spin{to{filter:hue-rotate(360deg)}}
+.links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.links a{color:var(--mut);padding:8px 14px;border-radius:12px;font-weight:500;font-size:.92rem;transition:.2s}
+.links a:hover{color:#fff;background:var(--glass)}
+.links a.on{color:#0b0a2e;background:var(--sun);font-weight:600}
+/* buttons */
+/* BUTTONS: .btn is the yellow button. Variants: .ghost = transparent, .danger = red (Delete), .sm = small. Colour comes from var(--sun) / var(--bad). */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font-family:var(--body);font-weight:700;font-size:.98rem;padding:13px 26px;border-radius:14px;color:#0b0a2e;background:var(--sun);transition:transform .2s,box-shadow .2s;box-shadow:0 8px 0 #c9a21c,0 14px 30px rgba(255,210,63,.25);position:relative;top:0}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(6px);box-shadow:0 2px 0 #c9a21c}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.ghost{background:var(--glass);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--glass2)}
+.btn.ghost:active{transform:none}
+.btn.danger{background:var(--bad);color:#2b0710;box-shadow:none}
+.btn.danger:active{transform:none}
+.btn.sm{padding:7px 14px;font-size:.82rem;border-radius:10px;box-shadow:none}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+/* layout */
+.wrap{max-width:1120px;margin:0 auto;padding:36px 5vw 100px}
+/* CARD: the glass box used for the stat cards and the main panel. border-radius = round corners, padding = space inside. */
+.card{background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;padding:26px}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.02;font-weight:800;letter-spacing:-1.5px}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:800;margin-bottom:6px;letter-spacing:-.6px}
+h3{font-size:1.1rem;font-weight:700}
+.mut{color:var(--mut)}
+.center{text-align:center}
+/* GRID: a simple layout helper. gap = space between the boxes (18px). */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+/* .g4 is a grid with columns at least 230px wide. (The admin stats cards no longer use it, they use 170px, see the HTML.) */
+.g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+/* hero */
+.hero2{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:center;min-height:calc(100vh - 110px);padding:30px 0}
+.hero2 h1 span.w{display:inline-block;opacity:0;transform:translateY(40px) rotate(3deg);animation:rise .8s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.hero2 p.lead{max-width:480px;margin:22px 0 30px;color:var(--mut);font-size:1.12rem}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.facts{display:flex;gap:30px;margin-top:40px;flex-wrap:wrap}
+.facts b{font-family:var(--disp);font-size:2rem;display:block;line-height:1}
+.facts span{color:var(--mut);font-size:.85rem}
+.stage{position:relative;aspect-ratio:1/1;width:100%;max-width:560px;justify-self:center}
+#constel{width:100%;height:100%;display:block}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:7px 16px;border-radius:99px;border:1px solid var(--line);background:var(--glass);font-size:.82rem;color:var(--mint);margin-bottom:22px}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 var(--mint);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(62,242,195,0)}100%{box-shadow:0 0 0 0 rgba(62,242,195,0)}}
+/* section titles + timeline */
+.sec{margin-top:90px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;margin-top:28px;position:relative}
+.flow .st{padding:22px;border-left:2px dashed var(--line);position:relative}
+.flow .st:first-child{border-left-color:transparent}
+.flow .n{width:46px;height:46px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-family:var(--disp);font-weight:800;margin-bottom:14px;color:#0b0a2e}
+.flow p{color:var(--mut);font-size:.92rem;margin-top:4px}
+.spec{position:relative;overflow:hidden;transition:transform .3s,border-color .3s;padding:24px}
+.spec::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,#7b5cff)}
+.spec::after{content:"";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;background:var(--c,#7b5cff);opacity:.14;transition:.4s}
+.spec:hover{transform:translateY(-6px) rotate(-.6deg);border-color:var(--c)}
+.spec:hover::after{transform:scale(2.2);opacity:.2}
+.spec .ic{font-size:2.1rem;margin-bottom:10px;display:inline-block;transition:.3s}
+.spec:hover .ic{transform:scale(1.25) rotate(-8deg)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:.76rem;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,.1);color:#e7e3ff}
+/* forms */
+.form{max-width:460px;margin:30px auto}
+label{display:block;font-size:.85rem;color:var(--mut);margin:14px 0 6px}
+input,select,textarea{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:rgba(8,7,38,.6);color:var(--txt);font-family:inherit;font-size:.98rem;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--sun);box-shadow:0 0 0 4px rgba(255,210,63,.15)}
+/* TABS: the row of buttons (Students, Activity, Career results, Surveys, Questions). .on is the selected (yellow) tab. */
+.tabs{display:flex;background:rgba(8,7,38,.6);border-radius:14px;padding:4px;margin-bottom:8px}
+.tabs button{flex:1;padding:10px;border:0;border-radius:11px;background:transparent;color:var(--mut);font-family:inherit;font-weight:600;cursor:pointer;transition:.2s}
+.tabs button.on{background:var(--sun);color:#0b0a2e}
+.err{color:var(--bad);font-size:.85rem;margin-top:10px;min-height:20px}
+/* questionnaire */
+.prog{height:10px;background:rgba(8,7,38,.6);border-radius:99px;overflow:hidden;margin:12px 0 26px}
+.prog>div{height:100%;background:var(--grad);width:0;transition:width .5s cubic-bezier(.2,.9,.3,1);border-radius:99px;box-shadow:0 0 18px rgba(255,79,163,.6)}
+.q{font-family:var(--disp);font-size:clamp(1.4rem,3.4vw,1.9rem);font-weight:700;margin-bottom:22px;line-height:1.25}
+.qin{animation:slidein .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes slidein{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.opt{display:flex;gap:16px;align-items:center;width:100%;text-align:left;padding:17px 20px;margin-bottom:12px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-family:inherit;font-size:1.02rem;cursor:pointer;transition:.2s}
+.opt:hover{border-color:var(--pink);transform:translateX(6px);background:rgba(255,79,163,.08)}
+.opt.sel{border-color:var(--sun);background:linear-gradient(90deg,rgba(255,210,63,.18),rgba(255,79,163,.18));animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.03)}}
+.opt .e{font-size:1.6rem;width:38px;text-align:center}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+/* results */
+.ring{--p:0;width:210px;height:210px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:conic-gradient(var(--pink) calc(var(--p)*1%),rgba(8,7,38,.6) 0);transition:.2s;box-shadow:0 0 60px rgba(255,79,163,.35)}
+.ring div{width:164px;height:164px;border-radius:50%;background:#17135a;display:grid;place-items:center;text-align:center}
+.ring b{font-family:var(--disp);font-size:2.8rem;display:block;line-height:1}
+/* BARS: the percentage bars (survey results). .b is the grey track, .b i is the coloured fill. */
+.bar{margin:16px 0}
+.bar .t{display:flex;justify-content:space-between;font-size:.93rem;margin-bottom:6px}
+.bar .b{height:12px;border-radius:99px;background:rgba(8,7,38,.6);overflow:hidden}
+.bar .b i{display:block;height:100%;background:var(--grad);border-radius:99px;width:0;transition:width 1.2s cubic-bezier(.2,.9,.3,1)}
+.why li{margin:9px 0 9px 20px;color:var(--mut)}
+.why li b{color:var(--txt)}
+.ai-badge{display:inline-flex;gap:8px;align-items:center;padding:6px 15px;border-radius:99px;background:rgba(62,242,195,.12);color:var(--mint);font-size:.8rem;font-weight:600}
+.ai-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+/* thinking screen */
+.think{position:fixed;inset:0;z-index:300;background:rgba(11,10,46,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.think.on{display:flex}
+.think .orb{width:110px;height:110px;border-radius:50%;background:conic-gradient(#7b5cff,#ff4fa3,#ffd23f,#3ef2c3,#7b5cff);animation:rot 1.2s linear infinite;-webkit-mask:radial-gradient(circle 38px,transparent 98%,#000 100%);mask:radial-gradient(circle 38px,transparent 98%,#000 100%)}
+@keyframes rot{to{transform:rotate(360deg)}}
+.think p{font-family:var(--disp);font-size:1.3rem;min-height:2em}
+/* tables */
+/* TABLES: used for the students, activity and results lists. th = header row (grey), td = cells. */
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:.8rem}
+/* STAT CARD: each number card. .stat b is the big number (font-size 2.3rem). */
+.stat{text-align:center}
+.stat b{font-family:var(--disp);font-size:2.3rem;display:block}
+.tbl{overflow-x:auto}
+/* toast */
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--sun);color:#0b0a2e;font-weight:600;padding:12px 24px;border-radius:14px;opacity:0;transition:.3s;z-index:400;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* chat */
+#chatBtn{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border-radius:50%;border:0;background:var(--grad);color:#fff;font-size:1.6rem;cursor:pointer;z-index:100;box-shadow:0 10px 34px rgba(255,79,163,.5);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+#chatBox{position:fixed;right:22px;bottom:96px;width:350px;max-width:calc(100vw - 30px);height:470px;max-height:70vh;background:#17135a;border:1px solid var(--line);border-radius:22px;display:none;flex-direction:column;z-index:100;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+#chatBox.open{display:flex}
+#chatBox header{padding:15px 18px;background:var(--grad);font-weight:700;font-family:var(--disp);color:#0b0a2e}
+#chatMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:16px;font-size:.9rem;white-space:pre-line}
+.m.bot{background:var(--glass2);align-self:flex-start}
+.m.me{background:var(--violet);align-self:flex-end}
+#chatQs{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+#chatQs button{border:1px solid var(--line);background:transparent;color:var(--sun);border-radius:99px;padding:5px 12px;font-size:.76rem;cursor:pointer;font-family:inherit}
+#chatForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+#chatForm input{padding:10px 12px}
+.hide{display:none!important}
+.confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:500;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+@media(max-width:860px){.hero2{grid-template-columns:1fr;min-height:0}.stage{max-width:420px;order:-1}}
+@media(max-width:640px){nav.top{margin:8px 3vw 0}.links a{padding:6px 9px;font-size:.8rem}.brand span{display:none}.wrap{padding-top:18px}.flow .st{border-left:0;border-top:2px dashed var(--line)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero2 h1 span.w{opacity:1;transform:none}}
+</style></head><body>
+<main class="wrap"><h2 class="grad">Admin Dashboard</h2><p class="mut">See who visited, who finished the tests and surveys, and manage everything</p>
+ <!-- STATS CARDS (Students, Visited today, Career tests, Survey responses, Most recommended).
+       The cards are filled by the stats() function in the script at the bottom.
+       grid-template-columns: repeat(auto-fit, minmax(170px,1fr)) means:
+       every card is at least 170px wide, all cards share the row equally, and when the screen is
+       small they wrap to the next row. (Before, the old .g4 class used 230px, so only 4 cards fit
+       in the first row and the 5th card stayed alone. 170px fits all 5 in one row.)
+       To make the cards bigger or smaller, change the 170px value. -->
+ <div class="grid" id="stats" style="margin:20px 0;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div>
+ <div class="tabs"><button class="on" data-t="u">Students</button><button data-t="a">Activity</button><button data-t="r">Career results</button><button data-t="s">Surveys</button><button data-t="q">Questions</button></div>
+ <div class="card" id="panel" style="margin-top:12px"></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>
+// Specializations + default questions. Each option adds points to specializations.
+const SPECS = {
+  med:  {name:"Medicine & Health", icon:"🩺", color:"#ff6b8a", desc:"Care for people's health: doctors, nurses, pharmacists, dentists and lab specialists.", jobs:["Doctor","Nurse","Pharmacist"], skills:["Caring","Biology","Patience"]},
+  eng:  {name:"Engineering", icon:"⚙️", color:"#fb923c", desc:"Design and build machines, buildings, energy systems and new technology.", jobs:["Civil Engineer","Mechanical Engineer","Electrical Engineer"], skills:["Maths","Problem solving","Physics"]},
+  it:   {name:"Computing & IT", icon:"💻", color:"#22d3ee", desc:"Create apps, websites, smart systems and keep data and networks safe.", jobs:["Software Developer","Data Analyst","Cyber Security Analyst"], skills:["Logic","Programming","Curiosity"]},
+  biz:  {name:"Business & Management", icon:"💼", color:"#fbbf24", desc:"Run companies, manage money and teams, market products and start businesses.", jobs:["Manager","Accountant","Marketing Specialist"], skills:["Leadership","Communication","Planning"]},
+  sci:  {name:"Science & Research", icon:"🔬", color:"#34d399", desc:"Discover how nature works through biology, chemistry, physics and the environment.", jobs:["Researcher","Lab Scientist","Environmental Specialist"], skills:["Curiosity","Observation","Analysis"]},
+  edu:  {name:"Education & Teaching", icon:"🧑‍🏫", color:"#a78bfa", desc:"Teach and guide students and help them learn and grow.", jobs:["Teacher","School Counsellor","Trainer"], skills:["Explaining","Patience","Communication"]},
+  law:  {name:"Law & Humanities", icon:"⚖️", color:"#60a5fa", desc:"Study law, languages, history and society, and work with people and justice.", jobs:["Lawyer","Translator","Social Researcher"], skills:["Reading","Debating","Writing"]},
+  art:  {name:"Arts, Design & Media", icon:"🎨", color:"#f472b6", desc:"Express ideas through design, art, photography, journalism and media.", jobs:["Graphic Designer","Journalist","Architect"], skills:["Creativity","Imagination","Storytelling"]}
+};
+// o(text, "med:3,eng:2", emoji)
+function o(text, pts, e){const w={};pts.split(",").forEach(p=>{const [k,v]=p.split(":");w[k]=+v});return {text, w, e:e||""}}
+const DEFAULT_QUESTIONS = [
+ {id:"q1",text:"Which school subject do you enjoy the most?",opts:[
+  o("Maths","eng:3,it:2,sci:2,biz:1","🔢"),o("Science (Biology, Chemistry, Physics)","med:3,sci:3,eng:1","🔬"),o("Languages or Social Studies","law:3,edu:2,art:1","📚"),o("Art or Computer lessons","art:3,it:3","🎨")]},
+ {id:"q2",text:"What do you like to do in your free time?",opts:[
+  o("Help or take care of people","med:3,edu:2","🤝"),o("Build, fix or take things apart","eng:3,it:1","🔧"),o("Draw, film, write or design","art:4","✏️"),o("Plan, sell or organise things","biz:4,law:1","🛍️")]},
+ {id:"q3",text:"Which activity sounds the most fun?",opts:[
+  o("Do an experiment in a lab","sci:4,med:2","🧪"),o("Create an app or a website","it:4","💻"),o("Explain a lesson to a friend","edu:4","🧑‍🏫"),o("Debate and defend an opinion","law:4","⚖️")]},
+ {id:"q4",text:"How do you like to work?",opts:[
+  o("With people, helping them","med:2,edu:3,law:1","👥"),o("With machines and tools","eng:3,it:1","⚙️"),o("With numbers and data","biz:2,sci:2,it:2","📊"),o("With ideas and creativity","art:3,law:1","💡")]},
+ {id:"q5",text:"Which job sounds the best to you?",opts:[
+  o("Doctor or nurse","med:4","🩺"),o("Engineer","eng:4","🏗️"),o("Teacher","edu:4","🍎"),o("Manager or business owner","biz:4","💼")]},
+ {id:"q6",text:"And which of these jobs?",opts:[
+  o("Lawyer or judge","law:4","⚖️"),o("Researcher or scientist","sci:4","🔭"),o("Software developer","it:4","👨‍💻"),o("Designer or journalist","art:4","📰")]},
+ {id:"q7",text:"When you face a problem, you usually…",opts:[
+  o("Break it into small steps","it:2,eng:2,sci:1","🧩"),o("Talk to people and listen to them","med:1,edu:2,law:2","💬"),o("Look for facts and test ideas","sci:3,med:1","🔎"),o("Try a creative new idea","art:3,biz:1","💡")]},
+ {id:"q8",text:"How do you feel about maths and numbers?",opts:[
+  o("I love them","eng:3,sci:2,it:2,biz:1","😍"),o("They're okay","biz:2,med:1,it:1","🙂"),o("I use them only when needed","edu:1,law:1,art:1","😐"),o("I prefer to avoid them","art:2,law:2,edu:1","😅")]},
+ {id:"q9",text:"Where would you like to work?",opts:[
+  o("Hospital or clinic","med:4","🏥"),o("Factory, site or workshop","eng:4","🏭"),o("Office or company","biz:3,it:2,law:1","🏢"),o("School or university","edu:3,sci:2","🏫")]},
+ {id:"q10",text:"And which place sounds better?",opts:[
+  o("Laboratory or research centre","sci:4,med:1","🧫"),o("Court or government office","law:4","🏛️"),o("Studio, newsroom or theatre","art:4","🎬"),o("Tech company or from my laptop","it:4,biz:1","🖥️")]},
+ {id:"q11",text:"In a group project, which role do you take?",opts:[
+  o("The leader who organises everyone","biz:3,law:1,edu:1","🧭"),o("The one who explains to the others","edu:3,law:1","🗣️"),o("The one who builds or makes it","eng:2,it:2,art:1","🛠️"),o("The one who researches the facts","sci:2,law:1,med:1","📖")]},
+ {id:"q12",text:"What matters most to you in a future job?",opts:[
+  o("Helping people's health or lives","med:3,edu:2","❤️"),o("Good salary and growth","biz:3,eng:1,it:1","💰"),o("Creating new things","eng:2,art:2,it:2","🚀"),o("Justice and helping society","law:3,edu:1","🌍")]},
+ {id:"q13",text:"How do you like to learn?",opts:[
+  o("By reading and writing","law:3,edu:1,art:1","📖"),o("By doing experiments","sci:3,med:2,eng:1","🧪"),o("By building projects","eng:3,it:2,art:1","🏗️"),o("By discussing in groups","biz:2,edu:2,law:2","🗨️")]},
+ {id:"q14",text:"Which news would you read first?",opts:[
+  o("A new medicine or health discovery","med:4","💊"),o("A new machine, bridge or invention","eng:4","🌉"),o("A new app, AI or gadget","it:4","📱"),o("Market, economy or company news","biz:4","📈")]},
+ {id:"q15",text:"Which describes you best?",opts:[
+  o("Caring and patient","med:3,edu:3","🤗"),o("Logical and precise","eng:2,it:2,sci:2","📐"),o("Creative and expressive","art:4","🎭"),o("A confident speaker and leader","law:2,biz:3,edu:1","🎤")]}
+];
+if (typeof module !== "undefined") module.exports = {SPECS, DEFAULT_QUESTIONS, o};
+
+</script><script>
+// SkillMatch AI recommendation engine: transparent weighted scoring.
+// For each answer the chosen option adds points to specializations.
+// Match % = score / maximum score the student could have reached for that specialization.
+(function (root) {
+  function analyze(questions, answers, SPECS) {
+    const raw = {}, max = {}, why = {};
+    Object.keys(SPECS).forEach(k => { raw[k] = 0; max[k] = 0; why[k] = []; });
+    const qa = [];
+    questions.forEach(q => {
+      const idx = answers[q.id];
+      Object.keys(SPECS).forEach(k => {
+        max[k] += Math.max(0, ...q.opts.map(op => op.w[k] || 0));
+      });
+      if (idx === undefined || !q.opts[idx]) return;
+      const op = q.opts[idx];
+      qa.push({ q: q.text, a: op.text });
+      Object.keys(op.w).forEach(k => {
+        raw[k] += op.w[k];
+        why[k].push({ q: q.text, a: op.text, pts: op.w[k] });
+      });
+    });
+    const scores = Object.keys(SPECS).map(k => ({
+      key: k,
+      pct: max[k] ? Math.round((raw[k] / max[k]) * 100) : 0,
+      raw: raw[k]
+    })).sort((a, b) => b.pct - a.pct || b.raw - a.raw);
+    const top = scores[0];
+    const reasons = why[top.key].sort((a, b) => b.pts - a.pts).slice(0, 4);
+    return { scores, top, reasons, qa };
+  }
+  if (typeof module !== "undefined") module.exports = { analyze };
+  root.analyze = analyze;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script><script>
+// FIREBASE MODE data layer (Authentication + Firestore). Same functions as the local version,
+// so the pages do not change.
+const firebaseConfig = {
+  apiKey: "AIzaSyBw2zsah_66ZItW-II7n8VEzHHUaz2hbiM",
+  authDomain: "skill-match-ai-c7635.firebaseapp.com",
+  projectId: "skill-match-ai-c7635",
+  storageBucket: "skill-match-ai-c7635.firebasestorage.app",
+  messagingSenderId: "150994357995",
+  appId: "1:150994357995:web:fc1bc3b2b35a534c6138ae"
+};
+firebase.initializeApp(firebaseConfig);
+const DB = (function () {
+  const auth = firebase.auth(), fs = firebase.firestore();
+  const msg = e => {
+    const c = e && e.code || "";
+    if (c === "auth/email-already-in-use") return "This email is already registered.";
+    if (c === "auth/weak-password") return "Password must be at least 6 characters.";
+    if (c === "auth/invalid-email") return "Please enter a valid email.";
+    if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-login-credentials"].includes(c)) return "Wrong email or password.";
+    if (c === "auth/too-many-requests") return "Too many tries. Wait a minute and try again.";
+    if (c === "auth/network-request-failed") return "No internet connection.";
+    if (c === "permission-denied" || c === "firestore/permission-denied") return "Not allowed. Check the Firestore rules.";
+    return (e && e.message) || "Something went wrong.";
+  };
+  const wrap = async fn => { try { return await fn(); } catch (e) { throw new Error(msg(e)); } };
+  const ids = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+  const api = {
+    mode: "firebase",
+    register: (name, email, password) => wrap(async () => {
+      email = email.trim().toLowerCase();
+      if (!name.trim()) throw new Error("Please enter your name.");
+      const cred = await auth.createUserWithEmailAndPassword(email, password);
+      const u = { name: name.trim(), email, role: "student", created: Date.now() };
+      await fs.collection("users").doc(cred.user.uid).set(u);
+      return { id: cred.user.uid, ...u };
+    }),
+    login: (email, password) => wrap(async () => {
+      const cred = await auth.signInWithEmailAndPassword(email.trim().toLowerCase(), password);
+      const d = await fs.collection("users").doc(cred.user.uid).get();
+      if (!d.exists) { await auth.signOut(); throw new Error("This account was removed by the admin."); }
+      return { id: d.id, ...d.data() };
+    }),
+    logout: () => auth.signOut(),
+    currentUser: () => new Promise(res => {
+      const un = auth.onAuthStateChanged(async u => {
+        un();
+        if (!u) return res(null);
+        try {
+          const d = await fs.collection("users").doc(u.uid).get();
+          if (!d.exists) { await auth.signOut(); return res(null); }
+          res({ id: d.id, ...d.data() });
+        } catch (e) { res(null); }
+      });
+    }),
+    saveResult: (userId, result) => wrap(async () => {
+      const r = { userId, date: Date.now(), ...result };
+      const ref = await fs.collection("results").add(r);
+      return { id: ref.id, ...r };
+    }),
+    myResults: userId => wrap(async () =>
+      ids(await fs.collection("results").where("userId", "==", userId).get()).sort((a, b) => b.date - a.date)),
+    deleteResult: id => wrap(() => fs.collection("results").doc(id).delete()),
+
+    getQuestions: async () => {
+      try {
+        const d = await fs.collection("config").doc("questions").get();
+        if (d.exists && d.data().json) return JSON.parse(d.data().json);
+      } catch (e) {}
+      return DEFAULT_QUESTIONS;
+    },
+    saveQuestions: q => wrap(() => fs.collection("config").doc("questions").set({ json: JSON.stringify(q) })),
+    resetQuestions: () => wrap(() => fs.collection("config").doc("questions").delete()),
+
+    adminListUsers: () => wrap(async () => ids(await fs.collection("users").get())),
+    adminListResults: () => wrap(async () => ids(await fs.collection("results").get()).sort((a, b) => b.date - a.date)),
+    adminDeleteUser: id => wrap(async () => {
+      for (const c of ["results", "surveyResponses", "activity"]) {
+        const rs = await fs.collection(c).where("userId", "==", id).get();
+        await Promise.all(rs.docs.map(d => d.ref.delete()));
+      }
+      await fs.collection("users").doc(id).delete();
+    }),
+
+    // ---- Activity log: who visited and who completed what (admin can read it) ----
+    logActivity: (u, type, details) => { try { return fs.collection("activity").add({ userId: u.id, name: u.name || "", email: u.email || "", type, details: details || "", date: Date.now() }).catch(() => {}); } catch (e) {} },
+    adminListActivity: () => wrap(async () => ids(await fs.collection("activity").orderBy("date", "desc").limit(1000).get())),
+
+    // ---- Surveys (VARK and admin-made surveys) ----
+    listSurveys: () => wrap(async () => ids(await fs.collection("surveys").get()).sort((a, b) => b.created - a.created)),
+    getSurvey: sid => wrap(async () => { const d = await fs.collection("surveys").doc(sid).get(); return d.exists ? { id: d.id, ...d.data() } : null; }),
+    saveSurvey: s => wrap(async () => { const r = { ...s, created: Date.now() }; const ref = await fs.collection("surveys").add(r); return { id: ref.id, ...r }; }),
+    setSurveyActive: (sid, active) => wrap(() => fs.collection("surveys").doc(sid).update({ active })),
+    deleteSurvey: sid => wrap(async () => {
+      const rs = await fs.collection("surveyResponses").where("surveyId", "==", sid).get();
+      await Promise.all(rs.docs.map(d => d.ref.delete()));
+      await fs.collection("surveys").doc(sid).delete();
+    }),
+    // every completion is recorded (saved:false). The student presses Save to keep it in My Results.
+    submitSurvey: (surveyId, userId, data) => wrap(async () => {
+      const r = { surveyId, userId, date: Date.now(), saved: false, ...data };
+      const ref = await fs.collection("surveyResponses").add(r);
+      return { id: ref.id, ...r };
+    }),
+    markSurveySaved: rid => wrap(() => fs.collection("surveyResponses").doc(rid).update({ saved: true })),
+    deleteSurveyResponse: rid => wrap(() => fs.collection("surveyResponses").doc(rid).delete()),
+    mySurveyResponses: userId => wrap(async () => ids(await fs.collection("surveyResponses").where("userId", "==", userId).get()).sort((a, b) => b.date - a.date)),
+    allSurveyResponses: () => wrap(async () => ids(await fs.collection("surveyResponses").get()))
+  };
+  return api;
+})();
+
+</script><script>
+// Shared helpers: nav, guards, toast, UI pieces
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtDate = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + " · " + new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+function toast(msg) {
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+async function buildNav(active) {
+  const user = await DB.currentUser();
+  const L = (href, label, key) => `<a href="${href}" class="${active === key ? "on" : ""}">${label}</a>`;
+  let links = L("index.html", "Home", "home");
+  if (user) {
+    if (user.role !== "admin" && DB.logActivity && !sessionStorage.sm_login_logged) { sessionStorage.sm_login_logged = "1"; DB.logActivity(user, "login", "Opened the website"); }
+    if (user.role === "admin") links += L("admin.html", "Admin Dashboard", "admin");
+    else links += L("questionnaire.html", "Career Test", "q") + L("survey.html", "VARK & Surveys", "survey") + L("saved.html", "My Results", "saved");
+    links += `<a href="#" id="logoutLink">Logout (${esc(user.name.split(" ")[0])})</a>`;
+  } else links += L("login.html", "Login", "login");
+  document.body.insertAdjacentHTML("afterbegin",
+    `<nav class="top"><a class="brand" href="index.html"><i>✦</i><span class="grad">SkillMatch AI</span></a><div class="links">${links}</div></nav>`);
+  const lo = document.getElementById("logoutLink");
+  if (lo) lo.onclick = async e => { e.preventDefault(); sessionStorage.removeItem("sm_login_logged"); await DB.logout(); location.href = "index.html"; };
+  return user;
+}
+
+// guard: require login (and optionally admin)
+async function requireUser(adminOnly) {
+  const u = await DB.currentUser();
+  if (!u) { location.href = "login.html"; return null; }
+  if (adminOnly && u.role !== "admin") { location.href = "index.html"; return null; }
+  return u;
+}
+
+function ringHTML(pct, label) {
+  return `<div class="ring" style="--p:${pct}"><div><span><b>${pct}%</b><small class="mut">${esc(label || "match")}</small></span></div></div>`;
+}
+function barsHTML(scores, n) {
+  return scores.slice(0, n || scores.length).map(s => `<div class="bar"><div class="t"><span>${SPECS[s.key].icon} ${esc(SPECS[s.key].name)}</span><b>${s.pct}%</b></div><div class="b"><i data-w="${s.pct}"></i></div></div>`).join("");
+}
+function animateBars() { setTimeout(() => document.querySelectorAll(".bar .b i").forEach(i => i.style.width = i.dataset.w + "%"), 80); }
+
+</script><script>
+// Visual effects: background particles, hero constellation, confetti, count-up
+const FX = {
+  bg() {
+    const c = document.createElement("canvas"); c.id = "bgfx"; document.body.appendChild(c);
+    const x = c.getContext("2d"); let W, H, P = [];
+    const rs = () => { W = c.width = innerWidth; H = c.height = innerHeight; P = Array.from({ length: Math.min(55, Math.floor(W / 28)) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 })); };
+    rs(); addEventListener("resize", rs);
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    (function loop() {
+      x.clearRect(0, 0, W, H);
+      P.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; });
+      for (let i = 0; i < P.length; i++) {
+        x.fillStyle = "rgba(255,255,255,.55)"; x.beginPath(); x.arc(P[i].x, P[i].y, 1.5, 0, 7); x.fill();
+        for (let j = i + 1; j < P.length; j++) {
+          const d = Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y);
+          if (d < 130) { x.strokeStyle = `rgba(160,140,255,${(1 - d / 130) * .25})`; x.beginPath(); x.moveTo(P[i].x, P[i].y); x.lineTo(P[j].x, P[j].y); x.stroke(); }
+        }
+      }
+      requestAnimationFrame(loop);
+    })();
+  },
+
+  // hero: the AI "scans" the 8 specializations around a central "You" node
+  constellation(canvas) {
+    const keys = Object.keys(SPECS), x = canvas.getContext("2d");
+    const dpr = Math.min(devicePixelRatio || 1, 2); let S = 560;
+    const fit = () => { S = canvas.clientWidth || 560; canvas.width = S * dpr; canvas.height = S * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    fit(); addEventListener("resize", fit);
+    let mx = 0, my = 0; canvas.addEventListener("pointermove", e => { const r = canvas.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - .5; my = (e.clientY - r.top) / r.height - .5; });
+    const pcts = keys.map(() => 30 + Math.random() * 60);
+    let t = 0, target = 0, lastSwap = 0;
+    const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    function frame(ts) {
+      t = ts / 1000; x.clearRect(0, 0, S, S);
+      if (t - lastSwap > 2.6) { lastSwap = t; target = (target + 3) % keys.length; pcts[target] = 70 + Math.random() * 28; }
+      const cx = S / 2 + mx * 16, cy = S / 2 + my * 16, R = S * .36;
+      // orbit rings
+      x.strokeStyle = "rgba(255,255,255,.1)"; x.setLineDash([4, 8]);
+      [R * .55, R, R * 1.18].forEach(r => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); }); x.setLineDash([]);
+      const pos = keys.map((k, i) => {
+        const a = (i / keys.length) * Math.PI * 2 + (still ? 0 : t * .12);
+        return { k, i, x: cx + Math.cos(a) * R * (1 + (i % 2) * .12) - mx * 14, y: cy + Math.sin(a) * R * (1 + (i % 2) * .12) - my * 14 };
+      });
+      // lines
+      pos.forEach(p => {
+        const on = p.i === target, s = SPECS[p.k];
+        x.strokeStyle = on ? s.color : "rgba(255,255,255,.14)"; x.lineWidth = on ? 3 : 1;
+        x.beginPath(); x.moveTo(cx, cy); x.lineTo(p.x, p.y); x.stroke();
+        if (on) { // travelling pulse
+          const u = (t * 1.4) % 1; x.fillStyle = "#fff"; x.beginPath(); x.arc(cx + (p.x - cx) * u, cy + (p.y - cy) * u, 4, 0, 7); x.fill();
+        }
+      });
+      x.lineWidth = 1;
+      // nodes
+      pos.forEach(p => {
+        const on = p.i === target, s = SPECS[p.k], r = on ? 30 : 22;
+        if (on) { x.fillStyle = s.color + "33"; x.beginPath(); x.arc(p.x, p.y, r + 12 + Math.sin(t * 6) * 3, 0, 7); x.fill(); }
+        x.fillStyle = "#17135a"; x.strokeStyle = s.color; x.lineWidth = on ? 3 : 2;
+        x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.fill(); x.stroke();
+        x.font = (on ? 24 : 18) + "px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(s.icon, p.x, p.y + 1);
+        if (on) {
+          const label = s.name + "  " + Math.round(pcts[p.i]) + "%";
+          x.font = "700 13px 'DM Sans',sans-serif"; const w = x.measureText(label).width + 24;
+          const lx = Math.min(Math.max(p.x, w / 2 + 4), S - w / 2 - 4), ly = p.y + (p.y > cy ? 48 : -48);
+          x.fillStyle = s.color; x.beginPath(); x.roundRect(lx - w / 2, ly - 15, w, 30, 15); x.fill();
+          x.fillStyle = "#0b0a2e"; x.fillText(label, lx, ly + 1);
+        }
+      });
+      // center
+      const pulse = 1 + Math.sin(t * 3) * .06;
+      const g = x.createRadialGradient(cx, cy, 5, cx, cy, 62 * pulse); g.addColorStop(0, "#ffd23f"); g.addColorStop(.55, "#ff4fa3"); g.addColorStop(1, "rgba(123,92,255,0)");
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 62 * pulse, 0, 7); x.fill();
+      x.fillStyle = "#0b0a2e"; x.font = "800 18px 'Bricolage Grotesque',sans-serif"; x.textAlign = "center"; x.fillText("YOU", cx, cy + 1);
+      if (!still) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  },
+
+  confetti() {
+    const cols = ["#ffd23f", "#ff4fa3", "#7b5cff", "#3ef2c3"];
+    for (let i = 0; i < 70; i++) {
+      const d = document.createElement("i"); d.className = "confetti";
+      d.style.left = Math.random() * 100 + "vw"; d.style.background = cols[i % 4];
+      d.style.animationDuration = 2.2 + Math.random() * 2 + "s"; d.style.animationDelay = Math.random() * .6 + "s";
+      d.style.borderRadius = i % 3 ? "2px" : "50%"; document.body.appendChild(d); setTimeout(() => d.remove(), 5500);
+    }
+  },
+
+  count(el, to, ms) {
+    const t0 = performance.now();
+    (function s(n) { const k = Math.min(1, (n - t0) / (ms || 1200)); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + "%"; if (k < 1) requestAnimationFrame(s); })(t0);
+  }
+};
+if (document.body) FX.bg(); else addEventListener("DOMContentLoaded", FX.bg);
+
+</script>
+<script>
+// ===== Surveys (admin): create from a file, publish, compile results =====
+// The 16 VARK questions. Each question has 4 options: V = Visual, A = Aural, R = Read/Write, K = Kinesthetic.
+const VARK_QS = [
+ ["You are going somewhere new and need directions. What helps you most?","A map or a sketch of the route","Someone explaining the way out loud","Written steps (turn left at the bank...)","Going there once with someone, then doing it myself"],
+ ["You downloaded a new app. How do you learn to use it?","Look at screenshots or a diagram of how it works","Ask a friend to talk me through it","Read the help page or instructions","Open it and try every button"],
+ ["You are studying for an exam. What do you do most?","Make mind maps, charts and colour highlights","Explain the topic out loud or discuss it with a friend","Rewrite my notes and read them again","Solve practice questions and real examples"],
+ ["Your teacher is explaining a new topic. You remember it best when the teacher...","Draws diagrams or shows pictures","Explains clearly and tells stories","Gives handouts and notes to read","Lets the class do an activity or experiment"],
+ ["You want to cook a new dish. You would rather...","Look at pictures of each step","Listen to someone tell you the steps","Follow a written recipe","Watch once, then cook and taste as you go"],
+ ["You are choosing a new phone. What do you do?","Compare how they look and check charts","Ask friends and the shop assistant for their opinion","Read the reviews and the specification lists","Hold each phone and test it in the shop"],
+ ["When you meet a new person, what do you remember most?","Their face","Their voice and what they said","Their name when I see it written","What we did together"],
+ ["You need to explain something to a friend. You would...","Draw a quick sketch or diagram","Talk it through","Write it down or send a message","Show them how to do it"],
+ ["In a group project, which job do you prefer?","Design the slides and pictures","Lead the discussion and present","Write the report","Build the prototype or do the practical part"],
+ ["You get bored in a lesson when...","There are no pictures or visuals","Nobody talks and there is no discussion","There is nothing to read or write","You must sit still with no activity"],
+ ["How would you like to receive feedback on your work?","With charts or marked-up examples","In a conversation","As written comments","With a demonstration of how to improve it"],
+ ["You want to learn a new sport or skill. What helps you?","Watching video clips of experts","A coach talking me through it","Reading a book or the rules","Practising again and again"],
+ ["You are choosing a holiday destination. You would...","Look at photos and videos","Listen to stories from friends","Read guidebooks and articles","Think about the activities I could try there"],
+ ["You see a graph with new data. What helps you understand it?","Looking at the shape and colours of the graph","Having someone talk me through it","Reading a short written summary","Trying it with real numbers"],
+ ["Something at home is broken. What do you do first?","Look at a picture or diagram of how it fits together","Call someone and ask them to guide me","Read the manual or online instructions","Open it up and try to fix it"],
+ ["What do you enjoy most in your free time?","Films, art and photography","Music, podcasts and conversation","Reading and writing","Sports, making and building things"]
+].map(q=>({text:q[0],options:["V","A","R","K"].map((k,i)=>({text:q[i+1],key:k}))}));
+
+const VARK_NAMES = { V: "Visual", A: "Aural", R: "Read/Write", K: "Kinesthetic" };
+function parseCSV(text) {
+  text = String(text).replace(/^﻿/, "");
+  const first = text.split(/\r?\n/).find(l => l.trim()) || "";
+  const cnt = ch => (first.match(new RegExp(ch === "\t" ? "\\t" : ch, "g")) || []).length;
+  const d = [["\t", cnt("\t")], [",", cnt(",")], [";", cnt(";")]].sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === d) { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += c;
+  }
+  if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+function rowsToQuestions(rows) {
+  const errors = [], questions = [];
+  rows = rows.map(r => r.map(c => String(c == null ? "" : c).trim())).filter(r => r.some(c => c));
+  let off = 0;
+  if (rows.length && /^(question|questions|q|السؤال)$/i.test(rows[0][0])) { rows.shift(); off = 1; }
+  rows.forEach((r, i) => {
+    const n = i + 1 + off, opts = r.slice(1).filter(Boolean);
+    if (!r[0]) errors.push("Row " + n + ": the question text is empty.");
+    else if (opts.length < 2) errors.push("Row " + n + ": needs at least 2 answer options.");
+    else if (opts.length > 8) errors.push("Row " + n + ": maximum 8 answer options.");
+    else questions.push({ text: r[0], options: opts.map(t => ({ text: t })) });
+  });
+  if (questions.length > 100) errors.push("Maximum 100 questions per survey.");
+  return { questions, errors };
+}
+function loadXLSX() {
+  return window.XLSX ? Promise.resolve() : new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    s.onload = res; s.onerror = () => rej(new Error("Could not load the Excel reader. Save the file as CSV and try again."));
+    document.head.appendChild(s);
+  });
+}
+async function fileToRows(f) {
+  if (/\.xlsx?$/i.test(f.name)) {
+    await loadXLSX();
+    const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+  }
+  return parseCSV(await f.text());
+}
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const csvCell = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+const pbar = (label, pct, extra) => `<div class="bar"><div class="t"><span>${esc(label)}</span><b>${pct}%${extra ? " · " + extra : ""}</b></div><div class="b"><i style="width:${pct}%"></i></div></div>`;
+const varkResult = sc => { const m = Math.max(...Object.values(sc)); return Object.keys(sc).filter(k => sc[k] === m).map(k => VARK_NAMES[k]).join(" + "); };
+
+// renderSurveys(): the Surveys tab. The admin can create a survey from a CSV/Excel file, add the VARK survey,
+// show/hide it for students, delete it, and see the results (and download them as CSV).
+window.renderSurveys = async function (panel, users, me) {
+  const nameOf = id => (users.find(x => x.id === id) || { name: "(deleted)" }).name;
+
+  async function viewList() {
+    const [list, resps] = await Promise.all([DB.listSurveys(), DB.allSurveyResponses()]);
+    panel.innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" id="sNew">＋ New survey</button><button class="btn ghost" id="sVark">Add VARK learning-style survey</button></div>
+     <p class="mut" style="margin-bottom:10px">Upload your own questions and the website builds the survey for students automatically. Results are compiled here.</p>
+     <div class="tbl"><table><tr><th>Survey</th><th>Type</th><th>Questions</th><th>Responses</th><th>Status</th><th></th></tr>` +
+      (list.map(s => `<tr><td><b>${esc(s.title)}</b></td><td>${s.type === "vark" ? "VARK" : "Custom"}</td><td>${s.questions.length}</td><td>${resps.filter(r => r.surveyId === s.id).length}</td><td>${s.active ? "Visible" : "Hidden"}</td>
+       <td style="white-space:nowrap"><button class="btn ghost sm" data-r="${s.id}">Results</button> <button class="btn ghost sm" data-t="${s.id}">${s.active ? "Hide" : "Show"}</button> <button class="btn danger sm" data-d="${s.id}">Delete</button></td></tr>`).join("") || '<tr><td colspan=6 class="mut">No surveys yet. Create one or add the VARK survey.</td></tr>') + "</table></div>";
+    document.getElementById("sNew").onclick = viewNew;
+    document.getElementById("sVark").onclick = async () => {
+      if (list.some(s => s.type === "vark") && !confirm("A VARK survey already exists. Add another one?")) return;
+      await DB.saveSurvey({ title: "VARK Learning Style Survey", description: "16 short questions that show how you prefer to learn: Visual, Aural, Read/Write or Kinesthetic. There are no right or wrong answers.", type: "vark", active: true, questions: VARK_QS, createdBy: me.id });
+      toast("VARK survey added ✓"); viewList();
+    };
+    panel.querySelectorAll("[data-r]").forEach(b => b.onclick = () => viewResults(list.find(s => s.id === b.dataset.r), resps.filter(r => r.surveyId === b.dataset.r)));
+    panel.querySelectorAll("[data-t]").forEach(b => b.onclick = async () => { const s = list.find(x => x.id === b.dataset.t); await DB.setSurveyActive(s.id, !s.active); viewList(); });
+    panel.querySelectorAll("[data-d]").forEach(b => b.onclick = async () => { if (confirm("Delete this survey and all its responses?")) { await DB.deleteSurvey(b.dataset.d); toast("Deleted"); viewList(); } });
+  }
+
+  function viewNew() {
+    let parsed = { questions: [], errors: [] };
+    panel.innerHTML = `<button class="btn ghost sm" id="sBack">← Back</button><h3 style="margin:14px 0 4px">New survey</h3>
+     <label>Survey title</label><input id="sTitle" maxlength="80" placeholder="e.g. Student Satisfaction Survey">
+     <label>Short description (optional)</label><input id="sDesc" maxlength="200" placeholder="What is this survey about?">
+     <label>Upload your questions (CSV or Excel file)</label><input type="file" id="sFile" accept=".csv,.tsv,.txt,.xlsx,.xls">
+     <label>…or paste them here (copy from Excel works too)</label><textarea id="sText" rows="5" placeholder="Question, Option 1, Option 2, Option 3"></textarea>
+     <p class="mut" style="font-size:.85rem;margin-top:8px">Format: one question per row. First column = the question, next columns = the answer options (2 to 8). <a href="#" id="sTpl">Download a template</a></p>
+     <div class="err" id="sErr"></div><div id="sPrev"></div>
+     <div class="navrow"><button class="btn ghost" id="sCheck">Preview</button><button class="btn" id="sPub" disabled>Publish survey</button></div>`;
+    const $ = id => document.getElementById(id);
+    $("sBack").onclick = viewList;
+    $("sTpl").onclick = e => { e.preventDefault(); download("survey_template.csv", 'Question,Option 1,Option 2,Option 3,Option 4\r\n"Which subject do you enjoy most?",Maths,Science,Languages,Art\r\n"How do you prefer to study?",Alone,With friends,Online videos,Reading books\r\n'); };
+    async function check() {
+      $("sErr").textContent = ""; $("sPrev").innerHTML = ""; $("sPub").disabled = true;
+      try {
+        const f = $("sFile").files[0];
+        const rows = f ? await fileToRows(f) : parseCSV($("sText").value);
+        parsed = rowsToQuestions(rows);
+      } catch (e) { $("sErr").textContent = e.message; return; }
+      if (parsed.errors.length) $("sErr").innerHTML = parsed.errors.slice(0, 6).map(esc).join("<br>") + (parsed.errors.length > 6 ? "<br>…" : "");
+      if (!parsed.questions.length) { if (!parsed.errors.length) $("sErr").textContent = "No questions found. Upload a file or paste your questions."; return; }
+      $("sPrev").innerHTML = `<p style="margin:12px 0 6px"><b>${parsed.questions.length}</b> valid question(s) found:</p><ol class="why">` +
+        parsed.questions.slice(0, 5).map(q => `<li><b>${esc(q.text)}</b><br><span class="mut">${q.options.map(o => esc(o.text)).join(" · ")}</span></li>`).join("") + (parsed.questions.length > 5 ? `<li class="mut">…and ${parsed.questions.length - 5} more</li>` : "") + "</ol>";
+      $("sPub").disabled = !!parsed.errors.length;
+    }
+    $("sCheck").onclick = check; $("sFile").onchange = check;
+    $("sPub").onclick = async () => {
+      const title = $("sTitle").value.trim();
+      if (!title) { $("sErr").textContent = "Please enter a survey title."; return; }
+      $("sPub").disabled = true;
+      await DB.saveSurvey({ title, description: $("sDesc").value.trim(), type: "custom", active: true, questions: parsed.questions, createdBy: me.id });
+      toast("Survey published ✓"); viewList();
+    };
+  }
+
+  function viewResults(s, rs) {
+    const n = rs.length;
+    let html = `<button class="btn ghost sm" id="rBack">← Back</button> <button class="btn ghost sm" id="rCsv"${n ? "" : " disabled"}>Download results (CSV)</button>
+     <h3 style="margin:14px 0 2px">${esc(s.title)}</h3><p class="mut">${n} response${n === 1 ? "" : "s"}</p>`;
+    if (!n) html += '<p class="mut" style="margin-top:14px">No one has completed this survey yet.</p>';
+    else {
+      if (s.type === "vark") {
+        const tot = { V: 0, A: 0, R: 0, K: 0 }; rs.forEach(r => Object.keys(tot).forEach(k => tot[k] += (r.scores || {})[k] || 0));
+        const all = Object.values(tot).reduce((a, b) => a + b, 0) || 1;
+        html += "<h3 style='margin:18px 0 4px'>Overall learning styles</h3>" + Object.keys(tot).map(k => pbar(VARK_NAMES[k], Math.round(tot[k] / all * 100))).join("");
+      }
+      html += "<h3 style='margin:22px 0 4px'>Answers per question</h3>" + s.questions.map((q, qi) => {
+        return `<div style="border-bottom:1px solid var(--line);padding:12px 0"><b>${qi + 1}. ${esc(q.text)}</b>` + q.options.map((o, k) => {
+          const c = rs.filter(r => r.answers && r.answers[qi] === k).length; return pbar(o.text, Math.round(c / n * 100), c);
+        }).join("") + "</div>";
+      }).join("");
+      html += `<h3 style="margin:22px 0 8px">Respondents</h3><div class="tbl"><table><tr><th>Student</th><th>Date</th><th>${s.type === "vark" ? "Learning style" : "Status"}</th><th>Saved by student</th></tr>` +
+        rs.sort((a, b) => b.date - a.date).map(r => `<tr><td>${esc(nameOf(r.userId))}</td><td>${fmtDate(r.date)}</td><td>${s.type === "vark" && r.scores ? esc(varkResult(r.scores)) : "Completed"}</td><td>${r.saved === false ? "No" : "Yes"}</td></tr>`).join("") + "</table></div>";
+    }
+    panel.innerHTML = html;
+    document.getElementById("rBack").onclick = viewList;
+    const csv = document.getElementById("rCsv");
+    if (csv) csv.onclick = () => {
+      const head = ["Student", "Email", "Date"].concat(s.questions.map((q, i) => "Q" + (i + 1) + ": " + q.text)).concat(s.type === "vark" ? ["Learning style"] : []);
+      const lines = [head.map(csvCell).join(",")].concat(rs.map(r => {
+        const u = users.find(x => x.id === r.userId) || {};
+        return [u.name || "(deleted)", u.email || "", new Date(r.date).toISOString()].concat(s.questions.map((q, i) => (q.options[r.answers[i]] || {}).text || "")).concat(s.type === "vark" ? [r.scores ? varkResult(r.scores) : ""] : []).map(csvCell).join(",");
+      }));
+      download("survey_results.csv", lines.join("\r\n"));
+    };
+  }
+  return viewList();
+};
+
+</script>
+<script>
+/* ===================== ADMIN DASHBOARD LOGIC =====================
+   This script runs when the page opens. Steps:
+   1) check that the logged-in user is the admin (if not, go to login.html)
+   2) load all data from Firestore (users, results, questions, activity, surveys)
+   3) draw the 5 stats cards and the selected tab */
+(async()=>{
+ // builds the top menu and returns the logged-in user; if this is not the admin, send him to the login page
+ const me=await buildNav("admin"); if(!me||me.role!=="admin"){location.href="login.html";return}
+ let tab="u", D=null; // tab = the selected tab (u=Students, a=Activity, r=Career results, s=Surveys, q=Questions); D = all loaded data
+ // names shown in the Activity tab for each type of event
+ const ACT={login:"🔑 Visited the website",career:"🎯 Career test",survey:"📋 Survey"};
+ const todayStart=new Date().setHours(0,0,0,0); // 00:00 today, used to count "Visited today"
+
+ // load(): reads everything from Firestore once and keeps it in D
+ async function load(){
+  const [users,res0,Q,acts,sresp,surveys]=await Promise.all([DB.adminListUsers(),DB.adminListResults(),DB.getQuestions(),DB.adminListActivity().catch(()=>[]),DB.allSurveyResponses().catch(()=>[]),DB.listSurveys().catch(()=>[])]);
+  D={users,res:res0.filter(r=>SPECS[r.topKey]),Q,acts,sresp,surveys,students:users.filter(x=>x.role==="student")};
+ }
+ // stats(): fills the 5 cards at the top. To add or rename a card, edit the list [["label",value],...] below.
+ function stats(){
+  const {students,res,acts,sresp}=D;
+  const cnt={};res.forEach(r=>cnt[r.topKey]=(cnt[r.topKey]||0)+1);
+  const pop=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  const today=new Set(acts.filter(a=>a.type==="login"&&a.date>=todayStart).map(a=>a.userId)).size;
+  const tests=Math.max(acts.filter(a=>a.type==="career").length,res.length);
+  document.getElementById('stats').innerHTML=[["Students",students.length],["Visited today",today],["Career tests",tests],["Survey responses",sresp.length],["Most recommended",pop?SPECS[pop[0]].name:"—"]]
+   .map(s=>`<div class="card stat"><b class="grad" style="font-size:${String(s[1]).length>6?'1.2rem':'2.2rem'}">${esc(s[1])}</b><span class="mut">${s[0]}</span></div>`).join("");
+ }
+ // listPanel(): draws any table with a Search box and a Download CSV button.
+ // It is reused by the Students, Activity and Career results tabs.
+ function listPanel(o){
+  panel.innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><input id="srch" placeholder="Search…" style="max-width:320px">${o.csv?'<button class="btn ghost sm" id="dl">Download CSV</button>':""}</div><div class="tbl"><table><thead><tr>${o.heads.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody id="tb"></tbody></table></div>`;
+  let cur=o.items;
+  const fill=()=>{const t=srch.value.trim().toLowerCase();cur=o.items.filter(x=>!t||o.text(x).toLowerCase().includes(t));
+   tb.innerHTML=cur.map(o.row).join("")||`<tr><td colspan="${o.heads.length}" class="mut">${o.empty}</td></tr>`;
+   tb.querySelectorAll("[data-du]").forEach(b=>b.onclick=async()=>{if(confirm("Delete this student and all their results and activity?")){await DB.adminDeleteUser(b.dataset.du);await refresh()}})};
+  srch.oninput=fill;fill();
+  if(o.csv)dl.onclick=()=>download(o.csv,[o.csvHeads.map(csvCell).join(",")].concat(cur.map(x=>o.csvRow(x).map(csvCell).join(","))).join("\r\n"));
+ }
+ // draw(): redraws the stats and the content of the selected tab
+ function draw(){
+  stats();
+  const {users,res,Q,acts,sresp,students}=D;
+  const nm=id=>(users.find(x=>x.id===id)||{name:"(deleted)"}).name;
+  const lastSeen=id=>{const a=acts.find(x=>x.userId===id);return a?a.date:0};
+  if(tab==="u") listPanel({heads:["Name","Email","Joined","Last visit","Career tests","Surveys",""],items:students,
+   text:x=>x.name+" "+x.email,empty:"No students yet",
+   row:x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${fmtDate(x.created)}</td><td>${lastSeen(x.id)?fmtDate(lastSeen(x.id)):'<span class="mut">never</span>'}</td><td>${Math.max(acts.filter(a=>a.userId===x.id&&a.type==="career").length,res.filter(r=>r.userId===x.id).length)}</td><td>${sresp.filter(r=>r.userId===x.id).length}</td><td><button class="btn danger sm" data-du="${x.id}">Delete</button></td></tr>`,
+   csv:"students.csv",csvHeads:["Name","Email","Joined","Last visit"],csvRow:x=>[x.name,x.email,new Date(x.created).toISOString(),lastSeen(x.id)?new Date(lastSeen(x.id)).toISOString():""]});
+  if(tab==="a") listPanel({heads:["When","Student","What","Details"],items:acts,
+   text:a=>a.name+" "+a.details+" "+(ACT[a.type]||a.type),empty:"No activity yet. It appears when students open the site or finish a test or survey.",
+   row:a=>`<tr><td>${fmtDate(a.date)}</td><td>${esc(a.name||nm(a.userId))}</td><td>${ACT[a.type]||esc(a.type)}</td><td>${esc(a.details||"")}</td></tr>`,
+   csv:"activity.csv",csvHeads:["When","Student","Email","What","Details"],csvRow:a=>[new Date(a.date).toISOString(),a.name,a.email||"",ACT[a.type]||a.type,a.details||""]});
+  if(tab==="r") listPanel({heads:["Student","Top match","%","Date"],items:res,
+   text:r=>nm(r.userId)+" "+SPECS[r.topKey].name,empty:"No saved results yet",
+   row:r=>`<tr><td>${esc(nm(r.userId))}</td><td>${SPECS[r.topKey].icon} ${esc(SPECS[r.topKey].name)}</td><td>${r.topPct}%</td><td>${fmtDate(r.date)}</td></tr>`,
+   csv:"career_results.csv",csvHeads:["Student","Top match","Percent","Date"],csvRow:r=>[nm(r.userId),SPECS[r.topKey].name,r.topPct,new Date(r.date).toISOString()]});
+  if(tab==="r"&&res.length){const c={};res.forEach(r=>c[r.topKey]=(c[r.topKey]||0)+1);const mx=Math.max(...Object.values(c));
+   panel.insertAdjacentHTML("afterbegin",'<div class="card" style="margin-bottom:16px"><h3>Most recommended specializations</h3>'+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<div class="bar"><div class="t"><span>'+SPECS[k].icon+" "+esc(SPECS[k].name)+'</span><b>'+n+'</b></div><div class="b"><i style="width:'+Math.round(n/mx*100)+'%"></i></div></div>').join("")+"</div>")}
+  if(tab==="q"){
+   panel.innerHTML='<p class="mut" style="margin-bottom:10px">Edit question text and answer text. Scores (points) stay the same.</p>'+Q.map((q,i)=>`<div style="border-bottom:1px solid var(--line);padding:12px 0"><label>Question ${i+1}</label><input data-q="${i}" value="${esc(q.text)}">${q.opts.map((op,k)=>`<input style="margin-top:6px" data-q="${i}" data-o="${k}" value="${esc(op.text)}">`).join("")}<button class="btn danger sm" style="margin-top:8px" data-dq="${i}">Delete question</button></div>`).join("")+'<div class="navrow"><button class="btn" id="sq">💾 Save changes</button><button class="btn ghost" id="rq">Reset to default</button></div>';
+   document.getElementById("sq").onclick=async()=>{const n=JSON.parse(JSON.stringify(Q));panel.querySelectorAll("input").forEach(inp=>{const i=+inp.dataset.q;if(inp.dataset.o!==undefined)n[i].opts[+inp.dataset.o].text=inp.value;else n[i].text=inp.value});await DB.saveQuestions(n);toast("Saved ✓")};
+   document.getElementById("rq").onclick=async()=>{if(confirm("Reset all questions?")){await DB.resetQuestions();await refresh()}};
+   panel.querySelectorAll("[data-dq]").forEach(b=>b.onclick=async()=>{if(Q.length<=5)return toast("Keep at least 5 questions");if(confirm("Delete this question?")){Q.splice(+b.dataset.dq,1);await DB.saveQuestions(Q);await refresh()}});
+  }
+  if(tab==="s") window.renderSurveys(panel,users,me);
+ }
+ // refresh(): reload the data from Firestore then redraw (used after deleting something)
+ async function refresh(){await load();draw()}
+ // click on a tab: mark it as selected (yellow) and redraw the content
+ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");tab=b.dataset.t;draw()});
+ await refresh();
+})();
+</script></body></html>

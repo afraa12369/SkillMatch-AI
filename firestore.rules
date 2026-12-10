@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Student profiles. A user can only create their OWN profile as "student".
+    // The admin role can only be set by hand in the Firebase console.
+    match /users/{uid} {
+      allow read:   if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.role == 'student';
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Saved results: each student sees only their own. Admin sees all.
+    match /results/{id} {
+      allow read:   if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow delete: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // Surveys: any signed-in user can read, only admin can create/change/delete.
+    match /surveys/{id} {
+      allow read:  if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Survey responses: a student can add, read, save and delete their OWN. Admin can read and delete all.
+    match /surveyResponses/{id} {
+      allow read:   if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if signedIn() && resource.data.userId == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saved']);
+      allow delete: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // Activity log (visits, finished tests and surveys): students write their own, only admin reads.
+    match /activity/{id} {
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow read, delete: if isAdmin();
+    }
+
+    // Questions: everyone can read, only admin can change.
+    match /config/{docId} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+  }
+}
